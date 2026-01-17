@@ -1,0 +1,183 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <title>QueueLess</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f2f6ff;
+      text-align: center;
+    }
+    header {
+      background: #2563eb;
+      color: white;
+      padding: 15px;
+      font-size: 24px;
+    }
+    .menu, .game-screen, .confirmation-screen {
+      display: none;
+    }
+    .menu.active, .game-screen.active, .confirmation-screen.active {
+      display: block;
+    }
+    .item {
+      background: white;
+      margin: 10px auto;
+      padding: 15px;
+      width: 90%;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    footer {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px;
+      border-top: 1px solid #ccc;
+    }
+    #gameCanvas {
+      background: #fff;
+      margin: 20px auto;
+      display: block;
+      border: 2px solid #2563eb;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+
+
+<header>QueueLess</header>
+
+
+<!-- Menu Screen -->
+<div class="menu active">
+  <h2>🍽 Menu</h2>
+  <div class="item">
+    <span>🍔 Burger</span>
+    <button onclick="placeOrder('Burger')">Order</button>
+  </div>
+  <div class="item">
+    <span>🍕 Pizza Slice</span>
+    <button onclick="placeOrder('Pizza')">Order</button>
+  </div>
+  <div class="item">
+    <span>🌯 Wrap</span>
+    <button onclick="placeOrder('Wrap')">Order</button>
+  </div>
+  <div class="item">
+    <span>🥤 Juice</span>
+    <button onclick="placeOrder('Juice')">Order</button>
+  </div>
+  <div class="item">
+    <span>🍎 Fruit Cup</span>
+    <button onclick="placeOrder('Fruit Cup')">Order</button>
+  </div>
+</div>
+
+
+<!-- Confirmation Screen -->
+<div class="confirmation-screen">
+  <h2>✅ Order Placed!</h2>
+  <p id="orderText"></p>
+  <button onclick="startGame()">Play Mini Game!</button>
+  <button onclick="backToMenu()">Back to Menu</button>
+</div>
+
+
+<!-- Mini Game Screen -->
+<div class="game-screen">
+  <h2>🎯 Catch the Burger!</h2>
+  <canvas id="gameCanvas" width="300" height="400"></canvas>
+  <p>Score: <span id="score">0</span></p>
+  <button onclick="backToMenu()">Back to Menu</button>
+</div>
+
+
+<footer>
+  <span>🏠 Home</span>
+  <span>🧾 Orders</span>
+  <span>👤 Profile</span>
+</footer>
+
+
+<script>
+  let score = 0;
+  let gameInterval;
+  let burger = {x: 0, y: 0, size: 50};
+
+
+  function placeOrder(item) {
+    document.querySelector('.menu').classList.remove('active');
+    document.querySelector('.confirmation-screen').classList.add('active');
+    document.getElementById('orderText').innerText = "You ordered: " + item;
+  }
+
+
+  function backToMenu() {
+    document.querySelector('.confirmation-screen').classList.remove('active');
+    document.querySelector('.game-screen').classList.remove('active');
+    document.querySelector('.menu').classList.add('active');
+    clearInterval(gameInterval);
+    score = 0;
+    document.getElementById('score').innerText = score;
+  }
+
+
+  function startGame() {
+    document.querySelector('.confirmation-screen').classList.remove('active');
+    document.querySelector('.game-screen').classList.add('active');
+    score = 0;
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    function drawBurger() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#ff5733";
+      ctx.fillRect(burger.x, burger.y, burger.size, burger.size);
+    }
+
+
+    function moveBurger() {
+      burger.x = Math.random() * (canvas.width - burger.size);
+      burger.y = Math.random() * (canvas.height - burger.size);
+      drawBurger();
+    }
+
+
+    canvas.addEventListener('click', function(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const clickY = e.clientY - rect.top;
+      if (clickX >= burger.x && clickX <= burger.x + burger.size &&
+          clickY >= burger.y && clickY <= burger.y + burger.size) {
+        score++;
+        document.getElementById('score').innerText = score;
+        moveBurger();
+      }
+    });
+
+
+    moveBurger();
+    gameInterval = setInterval(moveBurger, 1500);
+  }
+</script>
+
+
+</body>
+</html>
